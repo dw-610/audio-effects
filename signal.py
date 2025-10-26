@@ -1,0 +1,1 @@
+"""This module contains code for implementing the base Signal object."""

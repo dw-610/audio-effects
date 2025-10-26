@@ -1,0 +1,1 @@
+"""This module contains code implementing various audio effects."""

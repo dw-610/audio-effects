@@ -1,0 +1,1 @@
+"""This script implements the audio effects on a signal."""

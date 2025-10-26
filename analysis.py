@@ -1,0 +1,1 @@
+"""This module contains code for signal analysis."""
