@@ -1,6 +1,7 @@
 """This module contains code for implementing the base Signal object."""
 
 
+from typing import Callable
 import numpy as np
 from scipy.io import wavfile
 import matplotlib.pyplot as plt
@@ -26,10 +27,49 @@ class Signal:
             self.l_samples = self.samples[:, 0]
             self.r_samples = self.samples[:, 1]
 
-    def apply_effect(self, effect):
+    def apply_effect(self, effect: Callable, channel: str = 'both', **kwargs):
         """Applies an audio effect to the signal"""
+        if not self.is_stereo:
+            self.samples = effect(self.samples, **kwargs)
+        else:
+            if channel == 'both' or channel == 'left':
+                self.l_samples = effect(self.l_samples, **kwargs)
+            if channel == 'both' or channel == 'right':
+                self.r_samples = effect(self.r_samples, **kwargs)
 
-    def view_spectrum(self, db_scale: bool = False):
+    def view_waveform(self, num_samples: int = 100, wait: bool = False):
+        """Plots the waveform (time-domain samples) of the signal."""
+        if self.is_stereo:
+            l_samps = self.l_samples[:num_samples]
+            r_samps = self.r_samples[:num_samples]
+            t = np.arange(len(l_samps)) / self.fs
+
+            _, axs = plt.subplots(1, 2, figsize=(12, 4))
+            axs[0].plot(t, l_samps)
+            axs[0].set_title('Left Waveform')
+            axs[0].set_xlabel('Time (s)')
+            axs[0].set_ylabel('Amplitude')
+            axs[0].grid(True, alpha=0.3)
+            axs[1].plot(t, r_samps)
+            axs[1].set_title('Right Waveform')
+            axs[1].set_xlabel('Time (s)')
+            axs[1].set_ylabel('Amplitude')
+            axs[1].grid(True, alpha=0.3)
+        else:
+            samps = self.samples[:num_samples]
+            t = np.arange(len(samps)) / self.fs
+
+            plt.figure(figsize=(10, 4))
+            plt.plot(t, samps)
+            plt.title('Waveform')
+            plt.xlabel('Time (s)')
+            plt.ylabel('Amplitude')
+            plt.grid(True, alpha=0.3)
+
+        if not wait:
+            plt.show()
+
+    def view_spectrum(self, db_scale: bool = False, wait: bool = False):
         """Plots the frequency spectrum of the signal"""
         ylabel = 'Magnitude (dB)' if db_scale else 'Magnitude'
 
@@ -67,7 +107,8 @@ class Signal:
             plt.ylabel(ylabel)
             plt.grid(True, alpha=0.3)
 
-        plt.show()
+        if not wait:
+            plt.show()
 
     def save(self, filepath: str):
         """Saves the signal to a .wav file"""
